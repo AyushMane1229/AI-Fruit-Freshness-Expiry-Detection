@@ -48,7 +48,7 @@ This system classifies fruits as Fresh or Rotten and provides:
 
 ## 📂 Project Structure
 
-Fruit-Freshness-Detection/
+AI-Fruit-Freshness-Expiry-Detection/
 │
 ├── app.py
 ├── requirements.txt
@@ -57,20 +57,29 @@ Fruit-Freshness-Detection/
 ├── fruit_freshness_model_training.ipynb
 │
 ├── templates/
-│ ├── login.html
-│ ├── index.html
-│ ├── result.html
-│ └── visualization.html
+│   ├── login.html
+│   ├── dashboard.html
+│   ├── result.html
+│   └── visualization.html
 │
-└── static/
-├── style.css
-└── images/
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── images/
+│       └── bg.jpg
+│
+└── screenshots/
+    ├── login.png
+    ├── dashboard.png
+    ├── result.png
+    ├── visualization.png
+    └── visualization1.png
 
 
 ## 🖼️ Screenshots
 
 ![Login Page](screenshots/login.png)
-![Dashboard](screenshots/result.png)
+![Dashboard](screenshots/dashboard.png)
 ![Prediction Result](screenshots/result.png)
 ![Visualization](screenshots/visualization.png)
 ---
@@ -80,7 +89,7 @@ Fruit-Freshness-Detection/
 ### 1️⃣ Clone Repository
 
 ```bash
-git clone https://github.com/your-username/Fruit-Freshness-Detection.git
+git clone https://github.com/AyushMane1229/AI-Fruit-Freshness-Expiry-Detection.git
 cd Fruit-Freshness-Detection
 
 
