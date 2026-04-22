@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Visualization Report | FruitAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem; margin-bottom: 2rem;
+        }
+        .stat-box {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            padding: 1.5rem; border-radius: 12px; text-align: center;
+        }
+        .stat-box h2 { font-size: 2.5rem; margin-top: 10px; color: var(--accent); }
+        
+        .fruit-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem; margin-bottom: 2rem;
+        }
+        .fruit-box {
+            background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border);
+            padding: 1.5rem; border-radius: 12px;
+        }
+        .fruit-box h3 { margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;}
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem; }
+        
+        .charts-container {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; margin-top: 2rem;
+        }
+        .chart-box {
+            background: var(--glass-bg); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--glass-border);
+        }
+        
+        /* THIS STOPS THE CHART.JS RESIZE CRASH BUG */
+        .chart-wrapper {
+            position: relative;
+            height: 300px; /* Strict height required by Chart.js */
+            width: 100%;
+        }
+
+        /* Print formatting for PDF export */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; color: black; }
+            .stat-box, .fruit-box, .chart-box { border: 1px solid #ccc; background: #fff; color: #000; box-shadow: none; break-inside: avoid;}
+            .stat-box h2, .stat-row, h3 { color: black !important; }
+            canvas { filter: invert(1); }
+        }
+    </style>
+</head>
+<body  class="no-bg">
+    <div class="overlay no-print"></div>
+
+    <nav class="no-print">
+        <h3>FruitAI <span style="color: var(--accent);">Analytics</span></h3>
+        <div>
+            <a href="/predict" class="btn btn-outline" style="margin-right: 10px;">⬅ Back</a>
+            <button onclick="window.print()" class="btn" style="margin-right: 10px; background: #00e676; color: black;">📥 Download Report</button>
+            <a href="/logout" class="btn btn-danger">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h1>Batch Visualization Report</h1>
+            <p style="color: var(--text-primary);">Comprehensive breakdown of your latest analysis.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <p style="color: var(--text-primary); text-transform: uppercase;">Total Fruits</p>
+                <h2>{{ stats.total_fruits }}</h2>
+            </div>
+            <div class="stat-box">
+                <p style="color: var(--text-primary); text-transform: uppercase;">Total Fresh</p>
+                <h2 style="color: #00e676;">{{ stats.total_fresh }}</h2>
+            </div>
+            <div class="stat-box">
+                <p style="color: var(--text-primary); text-transform: uppercase;">Total Rotten</p>
+                <h2 style="color: #ff3d00;">{{ stats.total_rotten }}</h2>
+            </div>
+        </div>
+
+        <div class="fruit-details-grid">
+            <div class="fruit-box">
+                <h3>🍎 Apple Metrics</h3>
+                <div class="stat-row"><span>Total Fresh:</span> <strong>{{ stats.apple.fresh }}</strong></div>
+                <div class="stat-row"><span>Grade A+:</span> <strong style="color: #00e676;">{{ stats.apple['A+'] }}</strong></div>
+                <div class="stat-row"><span>Grade A:</span> <strong style="color: #76ff03;">{{ stats.apple['A'] }}</strong></div>
+                <div class="stat-row"><span>Grade B:</span> <strong style="color: #ffea00;">{{ stats.apple['B'] }}</strong></div>
+                <div class="stat-row"><span>Total Rotten:</span> <strong style="color: #ff3d00;">{{ stats.apple.rotten }}</strong></div>
+            </div>
+
+            <div class="fruit-box">
+                <h3>🍌 Banana Metrics</h3>
+                <div class="stat-row"><span>Total Fresh:</span> <strong>{{ stats.banana.fresh }}</strong></div>
+                <div class="stat-row"><span>Grade A+:</span> <strong style="color: #00e676;">{{ stats.banana['A+'] }}</strong></div>
+                <div class="stat-row"><span>Grade A:</span> <strong style="color: #76ff03;">{{ stats.banana['A'] }}</strong></div>
+                <div class="stat-row"><span>Grade B:</span> <strong style="color: #ffea00;">{{ stats.banana['B'] }}</strong></div>
+                <div class="stat-row"><span>Total Rotten:</span> <strong style="color: #ff3d00;">{{ stats.banana.rotten }}</strong></div>
+            </div>
+
+            <div class="fruit-box">
+                <h3>🍊 Orange Metrics</h3>
+                <div class="stat-row"><span>Total Fresh:</span> <strong>{{ stats.orange.fresh }}</strong></div>
+                <div class="stat-row"><span>Grade A+:</span> <strong style="color: #00e676;">{{ stats.orange['A+'] }}</strong></div>
+                <div class="stat-row"><span>Grade A:</span> <strong style="color: #76ff03;">{{ stats.orange['A'] }}</strong></div>
+                <div class="stat-row"><span>Grade B:</span> <strong style="color: #ffea00;">{{ stats.orange['B'] }}</strong></div>
+                <div class="stat-row"><span>Total Rotten:</span> <strong style="color: #ff3d00;">{{ stats.orange.rotten }}</strong></div>
+            </div>
+        </div>
+
+        <div class="charts-container">
+            <div class="chart-box">
+                <h4 style="text-align: center; margin-bottom: 15px;">Batch Quality Overview</h4>
+                <div class="chart-wrapper">
+                    <canvas id="qualityPieChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-box">
+                <h4 style="text-align: center; margin-bottom: 15px;">Total Fruits Processed</h4>
+                <div class="chart-wrapper">
+                    <canvas id="volumeBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Set global styling & Register the DataLabels plugin
+        Chart.defaults.color = '#cbd5e1';
+        Chart.register(ChartDataLabels);
+        
+        // 2. Quality Pie Chart
+        const ctxQuality = document.getElementById('qualityPieChart').getContext('2d');
+        new Chart(ctxQuality, {
+            type: 'pie',
+            data: {
+                labels: ['Grade A+', 'Grade A', 'Grade B', 'Rotten'],
+                datasets: [{
+                    data: [
+                        {{ stats.apple['A+'] + stats.banana['A+'] + stats.orange['A+'] }},
+                        {{ stats.apple['A'] + stats.banana['A'] + stats.orange['A'] }},
+                        {{ stats.apple['B'] + stats.banana['B'] + stats.orange['B'] }},
+                        {{ stats.total_rotten }}
+                    ],
+                    backgroundColor: ['#00e676', '#76ff03', '#ffea00', '#ff3d00'],
+                    borderColor: '#0f172a',
+                    borderWidth: 2
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                plugins: {
+                    // Numbers shown for Pie Chart
+                    datalabels: {
+                        color: '#000',
+                        font: {
+                            weight: 'bold',
+                            size: 16
+                        },
+                        formatter: function(value, context) {
+                            return value > 0 ? value : '';
+                        }
+                    }
+                }
+            }
+        });
+
+        // 3. Simple Volume Bar Chart
+        const ctxVolume = document.getElementById('volumeBarChart').getContext('2d');
+        new Chart(ctxVolume, {
+            type: 'bar',
+            data: {
+                labels: ['Apples', 'Bananas', 'Oranges'],
+                datasets: [{
+                    label: 'Total Processed',
+                    data: [
+                        {{ stats.apple.fresh + stats.apple.rotten }},
+                        {{ stats.banana.fresh + stats.banana.rotten }},
+                        {{ stats.orange.fresh + stats.orange.rotten }}
+                    ],
+                    backgroundColor: ['#ef4444', '#eab308', '#f97316'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    // Hide the numbers completely for the Bar Chart
+                    datalabels: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        grid: { color: 'rgba(255,255,255,0.1)' } 
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

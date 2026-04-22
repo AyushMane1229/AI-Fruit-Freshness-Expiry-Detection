@@ -1,0 +1,6 @@
+Flask==3.0.3
+tensorflow==2.15.0
+numpy==1.26.4
+opencv-python==4.8.1.78
+Pillow==10.3.0
+h5py==3.10.0
